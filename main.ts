@@ -43,6 +43,15 @@ if (typeof parsed.url !== "string") {
 if (parsed.url.length > 0 && !/^https:\/\/x\.com\/[^\/]+\/status\/\d+$/.test(parsed.url)) {
   throw new Error("POST.json url is not an x.com status URL: " + parsed.url);
 }
+// A placeholder id ("0", or any implausibly short number) is not a live
+// post: real status ids run to 19 digits. Refuse to ship one, so a
+// half-finished POST.json can never pass as the entry.
+if (parsed.url.length > 0) {
+  const statusId = parsed.url.split("/status/")[1];
+  if (statusId === "0" || statusId.length < 10) {
+    throw new Error("POST.json url carries a placeholder status id: " + parsed.url);
+  }
+}
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 copyFileSync(SOURCE, TARGET);
